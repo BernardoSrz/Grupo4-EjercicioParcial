@@ -1,8 +1,3 @@
-// =====================================================================
-//  main.cpp
-//  SOLO interfaz visual con raylib: ventana, botones, campo de texto
-//  y dibujo del arbol. Toda la logica del arbol vive en Arbol.h.
-// =====================================================================
 #include "raylib.h"
 #include "Arbol.h"
 #include <string>
@@ -12,24 +7,22 @@
 // ---------------- Configuracion de la ventana ----------------
 const int ANCHO_VENTANA = 1280;
 const int ALTO_VENTANA  = 720;
-const int ANCHO_PANEL   = 320;        // Panel izquierdo con el menu
+const int ANCHO_PANEL   = 320;  // Panel izquierdo con el menu
 const int RADIO_NODO    = 23;
-const int SEPARACION_Y  = 100;        // Distancia vertical entre niveles
+const int SEPARACION_Y  = 100; // Distancia vertical entre niveles
 
 // ---------------- Estado de la interfaz ----------------
 Arbol arbol;
-std::string entrada = "";                 // Lo que el usuario escribe
+std::string entrada = "";  // Lo que el usuario escribe
 std::string mensaje = "Escribe un numero y presiona Insertar.";
 Color colorMensaje = DARKGRAY;
 
-std::string nombreRecorrido = "";         // "Preorden", "Inorden", ...
-std::vector<int> recorrido;               // Orden de visita
-int   pasoAnimacion = 0;                  // Cuantos nodos ya se resaltaron
+std::string nombreRecorrido = "";   // "Preorden", "Inorden", ...
+std::vector<int> recorrido; // Orden de visita
+int   pasoAnimacion = 0;  // Cuantos nodos ya se resaltaron
 float temporizador  = 0.0f;
 
-// ---------------------------------------------------------------------
 // Dibuja un boton y devuelve true si se le hizo clic en este frame
-// ---------------------------------------------------------------------
 bool boton(Rectangle r, const char* texto, Color color) {
     Vector2 mouse = GetMousePosition();
     bool encima = CheckCollisionPointRec(mouse, r);
@@ -43,9 +36,7 @@ bool boton(Rectangle r, const char* texto, Color color) {
     return encima && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
-// ---------------------------------------------------------------------
 // Dibuja texto largo partiendolo en varias lineas (por espacios)
-// ---------------------------------------------------------------------
 void textoAjustado(const std::string& texto, int x, int y, int anchoMax,
                    int tam, Color color) {
     std::string linea = "", palabra = "";
@@ -74,10 +65,8 @@ int indiceVisita(int valor) {
     return -1;
 }
 
-// ---------------------------------------------------------------------
 // Dibujo RECURSIVO del arbol. Cada hijo se dibuja a la mitad de la
 // separacion horizontal del padre, asi los subarboles no se cruzan.
-// ---------------------------------------------------------------------
 void dibujarArbol(Nodo* nodo, int x, int y, int separacion) {
     if (nodo == nullptr) return;
 
@@ -96,7 +85,7 @@ void dibujarArbol(Nodo* nodo, int x, int y, int separacion) {
     // 2) Circulo del nodo (color segun el recorrido animado)
     Color relleno = SKYBLUE;
     int visita = indiceVisita(nodo->valor);
-    if (visita >= 0)                 relleno = ORANGE;   // ya visitado
+    if (visita >= 0)                 relleno = ORANGE; // ya visitado
     if (visita >= 0 && visita == pasoAnimacion - 1) relleno = RED;  // visitado ahora
 
     DrawCircle(x, y, RADIO_NODO, relleno);
@@ -221,6 +210,18 @@ int main() {
             }
         }
 
+        // Balanceo manual
+        if (boton({20, 175, 280, 44}, "Balancear arbol (AVL)", PURPLE)) {
+            if (arbol.estaVacio()) {
+                mensaje = "El arbol esta vacio.";
+                colorMensaje = MAROON;
+            } else {
+                mensaje = arbol.balancearArbol();
+                colorMensaje = DARKPURPLE;
+            }
+            borrarRecorrido();
+        }
+
         // Recorridos
         DrawText("Recorridos:", 20, 232, 18, DARKGRAY);
         if (boton({20, 255, 135, 38}, "Preorden", DARKBLUE))
@@ -232,11 +233,25 @@ int main() {
         if (boton({165, 300, 135, 38}, "Por niveles", DARKBLUE))
             iniciarRecorrido("Por niveles", arbol.recorridoPorNiveles());
 
+        // Limpiar
+        if (boton({20, 350, 280, 40}, "Limpiar arbol", GRAY)) {
+            arbol.limpiar();
+            borrarRecorrido();
+            mensaje = "Arbol vaciado y memoria liberada.";
+            colorMensaje = DARKGRAY;
+        }
+
         // ================= METRICAS EN TIEMPO REAL =================
         DrawText("Metricas:", 20, 410, 20, DARKBLUE);
         DrawText(TextFormat("Altura (niveles): %d", arbol.altura()), 20, 438, 18, BLACK);
         DrawText(TextFormat("Ancho maximo: %d", arbol.anchoMaximo()), 20, 462, 18, BLACK);
         DrawText(TextFormat("Cantidad de nodos: %d", arbol.cantidadNodos()), 20, 486, 18, BLACK);
+        if (arbol.estaVacio())
+            DrawText("Estado: vacio", 20, 510, 18, GRAY);
+        else if (arbol.esAVL())
+            DrawText("Estado: balanceado (AVL)", 20, 510, 18, DARKGREEN);
+        else
+            DrawText("Estado: DESBALANCEADO", 20, 510, 18, RED);
 
         DrawText("Convencion:", 20, 555, 18, DARKBLUE);
         DrawText("FE = h(izq) - h(der)", 20, 578, 18, BLACK);
