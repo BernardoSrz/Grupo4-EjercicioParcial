@@ -183,6 +183,123 @@ bool esAVL(Nodo* nodo) {
     if (fe > 1 || fe < -1) return false;
     return esAVL(nodo->izq) && esAVL(nodo->der);
 }
-};
 
+// RECORRIDOS (recursivos). Guardan los valores en un vector.
+void preorden(Nodo* n, std::vector<int>& r) { // Raiz - Izq - Der
+    if (n == nullptr) return;
+    r.push_back(n->valor);
+    preorden(n->izq, r);
+    preorden(n->der, r);
+}
+void inorden(Nodo* n, std::vector<int>& r) { // Izq - Raiz - Der
+    if (n == nullptr) return;
+    inorden(n->izq, r);
+    r.push_back(n->valor);
+    inorden(n->der, r);
+}
+void postorden(Nodo* n, std::vector<int>& r) { // Izq - Der - Raiz
+    if (n == nullptr) return;
+    postorden(n->izq, r);
+    postorden(n->der, r);
+    r.push_back(n->valor);
+}
+
+// Libera TODOS nodos en postorden (hijos antes, para no perder los punteros a los hijos).
+void destruir(Nodo* nodo) {
+    if (nodo == nullptr) return;
+    destruir(nodo->izq);
+    destruir(nodo->der);
+    delete nodo;
+}
+
+void anotar(const std::string& texto) {
+    if (!registroRotaciones.empty()) registroRotaciones += " | ";
+    registroRotaciones += texto;
+}
+
+public:
+Arbol()  { raiz = nullptr; }
+~Arbol() { destruir(raiz); } // Al cerrar el programa se libera la memoria
+
+Nodo* getRaiz() { return raiz; }
+bool  estaVacio() { return raiz == nullptr; }
+
+// Operaciones publicas (envuelven a las recursivas privadas)
+int  insertar(int valor) { return insertar(raiz, valor, 1); }
+bool eliminar(int valor) { return eliminar(raiz, valor); }
+int  altura()            { return altura(raiz); }
+int  cantidadNodos()     { return contar(raiz); }
+bool esAVL()             { return esAVL(raiz); }
+
+// FE = altura izquierda - altura derecha
+int factorEquilibrio(Nodo* nodo) {
+    if (nodo == nullptr) return 0;
+    return altura(nodo->izq) - altura(nodo->der);
+}
+
+// Balancea todo el arbol y devuelve el texto de las rotaciones hechas
+std::string balancearArbol() {
+    registroRotaciones = "";
+    raiz = balancear(raiz);
+    if (registroRotaciones.empty())
+        return "El arbol ya era AVL: no se hicieron rotaciones.";
+    return "Rotaciones: " + registroRotaciones;
+}
+
+/* ANCHO MAXIMO = cantidad de nodos del nivel con mas nodos. Recorrido por niveles (BFS) con una COLA:
+en cada vuelta del while la cola contiene exactamente los nodos de UN nivel.*/
+int anchoMaximo() {
+    if (raiz == nullptr) return 0;
+    std::queue<Nodo*> cola;
+    cola.push(raiz);
+    int maximo = 0;
+    while (!cola.empty()) {
+        int nodosEnNivel = cola.size(); // Tamano del nivel actual
+        if (nodosEnNivel > maximo) maximo = nodosEnNivel;
+        for (int i = 0; i < nodosEnNivel; i++) { // Sacamos ese nivel y
+            Nodo* actual = cola.front(); // metemos el siguiente
+            cola.pop();
+            if (actual->izq != nullptr) cola.push(actual->izq);
+            if (actual->der != nullptr) cola.push(actual->der);
+        }
+    }
+    return maximo;
+}
+
+std::vector<int> recorridoPreorden()  { std::vector<int> r; preorden(raiz, r);  return r; }
+std::vector<int> recorridoInorden()   { std::vector<int> r; inorden(raiz, r);   return r; }
+std::vector<int> recorridoPostorden() { std::vector<int> r; postorden(raiz, r); return r; }
+
+// Por niveles (BFS): de arriba hacia abajo y de izquierda a derecha
+std::vector<int> recorridoPorNiveles() {
+    std::vector<int> r;
+    if (raiz == nullptr) return r;
+    std::queue<Nodo*> cola;
+    cola.push(raiz);
+    while (!cola.empty()) {
+        Nodo* actual = cola.front();
+        cola.pop();
+        r.push_back(actual->valor);
+        if (actual->izq != nullptr) cola.push(actual->izq);
+        if (actual->der != nullptr) cola.push(actual->der);
+    }
+    return r;
+}
+
+// Convierte {10, 20, 30} en "10 -> 20 -> 30"
+static std::string aTexto(const std::vector<int>& valores) {
+    std::string texto = "";
+    for (size_t i = 0; i < valores.size(); i++) {
+        if (i > 0) texto += " -> ";
+        texto += std::to_string(valores[i]);
+    }
+    return texto;
+}
+
+// Vacia el arbol liberando toda la memoria
+void limpiar() {
+    destruir(raiz);
+    raiz = nullptr;
+}
+};
 #endif
