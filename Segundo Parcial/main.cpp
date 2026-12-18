@@ -4,14 +4,14 @@
 #include <vector>
 #include <cstdlib>   // atoi
 
-// ---------------- Configuracion de la ventana ----------------
+// Configuracion ventana
 const int ANCHO_VENTANA = 1280;
 const int ALTO_VENTANA  = 720;
 const int ANCHO_PANEL   = 320;  // Panel izquierdo con el menu
 const int RADIO_NODO    = 23;
 const int SEPARACION_Y  = 100; // Distancia vertical entre niveles
 
-// ---------------- Estado de la interfaz ----------------
+// Estado interfaz
 Arbol arbol;
 std::string entrada = "";  // Lo que el usuario escribe
 std::string mensaje = "Escribe un numero y presiona Insertar.";
@@ -19,10 +19,10 @@ Color colorMensaje = DARKGRAY;
 
 std::string nombreRecorrido = "";   // "Preorden", "Inorden", ...
 std::vector<int> recorrido; // Orden de visita
-int   pasoAnimacion = 0;  // Cuantos nodos ya se resaltaron
+int   pasoAnimacion = 0; // Cuantos nodos ya se resaltaron
 float temporizador  = 0.0f;
 
-// Dibuja un boton y devuelve true si se le hizo clic en este frame
+// Dibuja boton y devuelve true si se le hizo clic en este frame
 bool boton(Rectangle r, const char* texto, Color color) {
     Vector2 mouse = GetMousePosition();
     bool encima = CheckCollisionPointRec(mouse, r);
@@ -58,15 +58,14 @@ void textoAjustado(const std::string& texto, int x, int y, int anchoMax,
     if (!linea.empty()) DrawText(linea.c_str(), x, y, tam, color);
 }
 
-// Devuelve la posicion de "valor" dentro de lo ya visitado (o -1)
+// Devuelve posicion de "valor" dentro de lo ya visitado (o -1)
 int indiceVisita(int valor) {
     for (int i = 0; i < pasoAnimacion && i < (int)recorrido.size(); i++)
         if (recorrido[i] == valor) return i;
     return -1;
 }
 
-// Dibujo RECURSIVO del arbol. Cada hijo se dibuja a la mitad de la
-// separacion horizontal del padre, asi los subarboles no se cruzan.
+// Dibujo recursivo del arbol. Cada hijo se dibuja a la mitad de la separacion horizontal del padre, subarboles no se cruzan.
 void dibujarArbol(Nodo* nodo, int x, int y, int separacion) {
     if (nodo == nullptr) return;
 
@@ -137,9 +136,8 @@ int main() {
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) {
-        // ================= ENTRADA DE TECLADO =================
-        // Solo se aceptan digitos y un '-' inicial. Maximo 3 digitos
-        // (rango -999 a 999) para que el numero quepa en el circulo.
+        /* ENTRADA DE TECLADO. solo se aceptan digitos y un '-' inicial. Maximo 3 digitos
+        (rango -999 a 999) para que el numero quepa en el circulo.*/
         int tecla = GetCharPressed();
         while (tecla > 0) {
             int digitos = (int)entrada.size() - (entrada.size() > 0 && entrada[0] == '-' ? 1 : 0);
@@ -150,8 +148,7 @@ int main() {
         if (IsKeyPressed(KEY_BACKSPACE) && !entrada.empty()) entrada.pop_back();
         bool enter = IsKeyPressed(KEY_ENTER);
 
-        // ================= ANIMACION DEL RECORRIDO =================
-        // Cada 0.6 segundos se resalta el siguiente nodo visitado.
+        // ANIMACION DEL RECORRIDO. cada 0.6 segundos se resalta el siguiente nodo visitado.
         if (pasoAnimacion < (int)recorrido.size()) {
             temporizador += GetFrameTime();
             if (temporizador >= 0.6f) {
@@ -163,7 +160,7 @@ int main() {
         BeginDrawing();
         ClearBackground(RAYWHITE);
 
-        // ================= PANEL IZQUIERDO (MENU) =================
+        // PANEL IZQUIERDO (MENU)
         DrawRectangle(0, 0, ANCHO_PANEL, ALTO_VENTANA, Fade(LIGHTGRAY, 0.5f));
         DrawText("ARBOL ABB -> AVL", 20, 15, 26, DARKBLUE);
 
@@ -173,7 +170,7 @@ int main() {
         DrawRectangleRec(caja, WHITE);
         DrawRectangleLinesEx(caja, 2, DARKBLUE);
         std::string mostrar = entrada;
-        if (((int)(GetTime() * 2)) % 2 == 0) mostrar += "_";   // Cursor parpadeante
+        if (((int)(GetTime() * 2)) % 2 == 0) mostrar += "_"; // Cursor parpadeante
         DrawText(mostrar.c_str(), 30, 87, 22, BLACK);
 
         // Botones de insercion y eliminacion
@@ -241,7 +238,7 @@ int main() {
             colorMensaje = DARKGRAY;
         }
 
-        // ================= METRICAS EN TIEMPO REAL =================
+        // METRICAS EN TIEMPO REAL
         DrawText("Metricas:", 20, 410, 20, DARKBLUE);
         DrawText(TextFormat("Altura (niveles): %d", arbol.altura()), 20, 438, 18, BLACK);
         DrawText(TextFormat("Ancho maximo: %d", arbol.anchoMaximo()), 20, 462, 18, BLACK);
@@ -259,14 +256,14 @@ int main() {
         DrawText(TextFormat("Limite: %d niveles (max 31 nodos)", MAX_NIVELES), 20, 640, 16, DARKGRAY);
         DrawText("Enter = Insertar", 20, 662, 16, DARKGRAY);
 
-        // ================= AREA DEL ARBOL =================
+        // AREA DEL ARBOL
         int centroX = ANCHO_PANEL + (ANCHO_VENTANA - ANCHO_PANEL) / 2;
         if (arbol.estaVacio())
             DrawText("(arbol vacio)", centroX - 70, 250, 24, LIGHTGRAY);
         else
             dibujarArbol(arbol.getRaiz(), centroX, 75, 220);
 
-        // ================= RESULTADOS (parte inferior) =================
+        // RESULTADOS (parte inferior)
         DrawLine(ANCHO_PANEL, 545, ANCHO_VENTANA, 545, LIGHTGRAY);
         int xTexto = ANCHO_PANEL + 15;
         int anchoTexto = ANCHO_VENTANA - ANCHO_PANEL - 30;
@@ -279,6 +276,6 @@ int main() {
         EndDrawing();
     }
 
-    CloseWindow();   // El destructor de 'arbol' libera los nodos al salir
+    CloseWindow(); // El destructor de 'arbol' libera los nodos al salir
     return 0;
 }
