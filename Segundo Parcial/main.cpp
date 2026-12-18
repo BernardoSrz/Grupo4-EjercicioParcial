@@ -22,6 +22,11 @@ std::string entrada = "";                 // Lo que el usuario escribe
 std::string mensaje = "Escribe un numero y presiona Insertar.";
 Color colorMensaje = DARKGRAY;
 
+std::string nombreRecorrido = "";         // "Preorden", "Inorden", ...
+std::vector<int> recorrido;               // Orden de visita
+int   pasoAnimacion = 0;                  // Cuantos nodos ya se resaltaron
+float temporizador  = 0.0f;
+
 // ---------------------------------------------------------------------
 // Dibuja un boton y devuelve true si se le hizo clic en este frame
 // ---------------------------------------------------------------------
@@ -62,6 +67,13 @@ void textoAjustado(const std::string& texto, int x, int y, int anchoMax,
     if (!linea.empty()) DrawText(linea.c_str(), x, y, tam, color);
 }
 
+// Devuelve la posicion de "valor" dentro de lo ya visitado (o -1)
+int indiceVisita(int valor) {
+    for (int i = 0; i < pasoAnimacion && i < (int)recorrido.size(); i++)
+        if (recorrido[i] == valor) return i;
+    return -1;
+}
+
 // ---------------------------------------------------------------------
 // Dibujo RECURSIVO del arbol. Cada hijo se dibuja a la mitad de la
 // separacion horizontal del padre, asi los subarboles no se cruzan.
@@ -81,8 +93,11 @@ void dibujarArbol(Nodo* nodo, int x, int y, int separacion) {
         dibujarArbol(nodo->der, x + separacion, y + SEPARACION_Y, separacion / 2);
     }
 
-    // 2) Circulo del nodo
+    // 2) Circulo del nodo (color segun el recorrido animado)
     Color relleno = SKYBLUE;
+    int visita = indiceVisita(nodo->valor);
+    if (visita >= 0)                 relleno = ORANGE;   // ya visitado
+    if (visita >= 0 && visita == pasoAnimacion - 1) relleno = RED;  // visitado ahora
 
     DrawCircle(x, y, RADIO_NODO, relleno);
     DrawCircleLines(x, y, RADIO_NODO, DARKBLUE);
@@ -96,6 +111,25 @@ void dibujarArbol(Nodo* nodo, int x, int y, int separacion) {
     std::string textoFE = "FE:" + std::string(fe > 0 ? "+" : "") + std::to_string(fe);
     Color colorFE = (fe > 1 || fe < -1) ? RED : DARKGREEN;
     DrawText(textoFE.c_str(), x + RADIO_NODO - 6, y - RADIO_NODO - 15, 14, colorFE);
+}
+
+// Prepara un recorrido para mostrarlo y animarlo
+void iniciarRecorrido(const std::string& nombre, std::vector<int> valores) {
+    nombreRecorrido = nombre;
+    recorrido = valores;
+    pasoAnimacion = 0;
+    temporizador = 0.0f;
+    if (valores.empty()) {
+        mensaje = "El arbol esta vacio.";
+        colorMensaje = MAROON;
+    }
+}
+
+// Al modificar el arbol, el recorrido mostrado deja de ser valido
+void borrarRecorrido() {
+    nombreRecorrido = "";
+    recorrido.clear();
+    pasoAnimacion = 0;
 }
 
 // Valida el campo de texto. Devuelve true y deja el numero en 'numero'
@@ -126,6 +160,16 @@ int main() {
         }
         if (IsKeyPressed(KEY_BACKSPACE) && !entrada.empty()) entrada.pop_back();
         bool enter = IsKeyPressed(KEY_ENTER);
+
+        // ================= ANIMACION DEL RECORRIDO =================
+        // Cada 0.6 segundos se resalta el siguiente nodo visitado.
+        if (pasoAnimacion < (int)recorrido.size()) {
+            temporizador += GetFrameTime();
+            if (temporizador >= 0.6f) {
+                temporizador = 0.0f;
+                pasoAnimacion++;
+            }
+        }
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -160,6 +204,7 @@ int main() {
                     colorMensaje = RED;
                 }
                 entrada = "";
+                borrarRecorrido();
             }
         }
         if (boton({165, 125, 135, 40}, "Eliminar", MAROON)) {
@@ -172,8 +217,26 @@ int main() {
                     colorMensaje = RED;
                 }
                 entrada = "";
+                borrarRecorrido();
             }
         }
+
+        // Recorridos
+        DrawText("Recorridos:", 20, 232, 18, DARKGRAY);
+        if (boton({20, 255, 135, 38}, "Preorden", DARKBLUE))
+            iniciarRecorrido("Preorden", arbol.recorridoPreorden());
+        if (boton({165, 255, 135, 38}, "Inorden", DARKBLUE))
+            iniciarRecorrido("Inorden", arbol.recorridoInorden());
+        if (boton({20, 300, 135, 38}, "Postorden", DARKBLUE))
+            iniciarRecorrido("Postorden", arbol.recorridoPostorden());
+        if (boton({165, 300, 135, 38}, "Por niveles", DARKBLUE))
+            iniciarRecorrido("Por niveles", arbol.recorridoPorNiveles());
+
+        // ================= METRICAS EN TIEMPO REAL =================
+        DrawText("Metricas:", 20, 410, 20, DARKBLUE);
+        DrawText(TextFormat("Altura (niveles): %d", arbol.altura()), 20, 438, 18, BLACK);
+        DrawText(TextFormat("Ancho maximo: %d", arbol.anchoMaximo()), 20, 462, 18, BLACK);
+        DrawText(TextFormat("Cantidad de nodos: %d", arbol.cantidadNodos()), 20, 486, 18, BLACK);
 
         DrawText("Convencion:", 20, 555, 18, DARKBLUE);
         DrawText("FE = h(izq) - h(der)", 20, 578, 18, BLACK);
@@ -192,6 +255,10 @@ int main() {
         DrawLine(ANCHO_PANEL, 545, ANCHO_VENTANA, 545, LIGHTGRAY);
         int xTexto = ANCHO_PANEL + 15;
         int anchoTexto = ANCHO_VENTANA - ANCHO_PANEL - 30;
+        if (!nombreRecorrido.empty() && !recorrido.empty()) {
+            DrawText(("Recorrido " + nombreRecorrido + ":").c_str(), xTexto, 555, 20, DARKBLUE);
+            textoAjustado(Arbol::aTexto(recorrido), xTexto, 580, anchoTexto, 20, BLACK);
+        }
         textoAjustado(mensaje, xTexto, 650, anchoTexto, 20, colorMensaje);
 
         EndDrawing();
