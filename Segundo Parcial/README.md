@@ -25,5 +25,17 @@ Programa de **Estructura de Datos** en C++ con interfaz 100% visual (**raylib**)
 | `ArbolAVL.cbp`                | Proyecto de Code::Blocks ya configurado (raylib en `C:\raylib`)
 
 ## Cómo compilar
-1. Instalar Code::Blocks 25.03 (mingw) y raylib 5.5 en `C:\raylib`.
+1. Instalar Code::Blocks 25.03 (mingw) y raylib 5.5 en `C:\raylib`:
+
+Para compilar y ejecutar el proyecto de forma visual sin errores:
+
+a. **Descargar raylib:** [github.com/raysan5/raylib/releases](https://github.com/raysan5/raylib/releases), buscar la versión **5.5** y descargar el archivo **`raylib-5.5_win64_mingw-w64.zip`**.
+b. **Ubicar la carpeta en `C:\`:** Descomprime el archivo, renombrar la carpeta principal a `raylib` y moverla directamente al disco `C:\`.
+   * *Importante (evitar carpetas duplicadas):* Debe quedar así:
+     * `C:\raylib\include\raylib.h`
+     * `C:\raylib\lib\libraylib.a`
+c. **Compilador actualizado:** se requiere un compilador MinGW moderno (GCC 11 o superior). Se puede usar **Code::Blocks 25.03 (mingw)**, o en versiones anteriores, ir a *Settings → Compiler… → Toolchain executables* y cambiar la ruta a un MinGW más reciente (por ejemplo, `C:\msys64\mingw64` sin `\bin`).
+
+*(No es necesario copiar ningún archivo `.dll`; la librería queda enlazada dentro del ejecutable `.exe`).*
+
 2. Abrir `ArbolAVL.cbp` y presionar **F9**.
