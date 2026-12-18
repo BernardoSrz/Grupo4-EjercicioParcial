@@ -4,9 +4,9 @@
 Programa de **Estructura de Datos** en C++ con interfaz 100% visual (**raylib**), desarrollado en **Code::Blocks** (Windows).
 
 **Integrantes:**
-- Suárez Bernardo: estructura del nodo y ABB (`Nodo.h`, `Arbol.h`): inserción, eliminación, altura, FE, recorridos y ancho.
-- Yánez José: rotaciones y balanceo AVL (`Arbol.h`) e interfaz base (`main.cpp`)
-- Ñacato Angie: interfaz (`main.cpp`), guía de instalación.
+- Suárez Bernardo: estructura del nodo `Nodo.h`, parte de `Arbol.h`: inserción, eliminación, altura, FE.
+- Ñacato Angie: recorridos y ancho, rotaciones y balanceo AVL (`Arbol.h`).
+- Yánez José: interfaz (`main.cpp`), guía de instalación.
 
 ## Funcionalidades
 - Inserción como ABB normal (sin auto-balanceo), sin duplicados.

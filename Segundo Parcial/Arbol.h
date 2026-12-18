@@ -183,7 +183,6 @@ bool esAVL(Nodo* nodo) {
     if (fe > 1 || fe < -1) return false;
     return esAVL(nodo->izq) && esAVL(nodo->der);
 }
-
 };
 
 #endif
