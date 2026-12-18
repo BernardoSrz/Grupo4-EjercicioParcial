@@ -1,0 +1,8 @@
+# Archivos generados por Code::Blocks al compilar (no se suben)
+bin/
+obj/
+*.exe
+*.o
+*.layout
+*.depend
+*.cbtemp
