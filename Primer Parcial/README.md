@@ -3,31 +3,22 @@
 #### **Simulación del sistema de una calculadora mediante estructura de dato dinámica.**
 
 
-
-*Integrantes: Ñacato Angie, Suárez Bernardo, Yánez José*
-
 *Grupo: 4 - Pilas con notación infija, prefija y postfija.*
-
 
 
 ##### *1. Problema Real*
 
 
-
 *Los procesadores y motores de cálculo como calculadoras o compiladores no evalúan expresiones matemáticas de forma lineal, debido a la ambigüedad de la jerarquía de operaciones y el uso de paréntesis. El problema real consiste en diseñar un "intermediario" que traduzca el lenguaje humano (notación infija) a un formato secuencial libre de ambigüedades (notaciones prefija y posfija) que una máquina pueda ejecutar eficientemente, haciendo uso de estructuras dinámicas temporales para gestionar la precedencia.*
-
 
 
 ##### *2. Objetivo*
 
 
-
 *Diseñar e implementar en C++ el TDA Pila mediante clases genéricas y memoria dinámica, creando una UI en consola que permita visualizar cómo los operadores matemáticos ingresan y salen de la pila para convertir expresiones infijas a prefijas y posfijas, demostrando la asociatividad, precedencia y manejo seguro de la memoria.*
 
 
-
 ##### *3. Justificación de la Estructura (TDA Pila Genérica)*
-
 
 
 *Se elige el TDA Pila (método LIFO - Last In, First Out) implementado con nodos dinámicos por las siguientes razones:*
